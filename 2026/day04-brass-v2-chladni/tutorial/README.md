@@ -13,9 +13,8 @@ particle system, no keyframes and no image texture. Everything is Geometry Nodes
 | File | What it is |
 |---|---|
 | [`../loop.mp4`](../loop.mp4) | the render, 1080 × 1080, 240 frames at 30 fps, Cycles 128 samples |
-| [`../chladni.blend`](../chladni.blend) | the scene; select **PA_Sand** and open its Geometry Nodes modifier (**PA_Sand_GN**) |
-| [`../build.py`](../build.py) | the script that builds the whole file (every node in this tutorial comes from it) |
-| [`../nodes_layout.json`](../nodes_layout.json) | the tidy node layout and frames you see in the screenshots |
+
+The `.blend` file and the build script are not published; this tutorial and the finished renders are.
 
 ---
 
@@ -41,7 +40,7 @@ Everything else in the tree is about doing that well:
 
 ### How to read the screenshots
 
-In `chladni.blend` the main tree is laid out exactly as in the map below: seven coloured frames, one per section. The
+The trees are laid out exactly as in the map below: seven coloured frames, one per section. The
 helper groups `PA_ToNodalLines` and `PA_PlateMode` and the plate's tree are split into frames *a · b · c* in the same way.
 
 The full tree is big, so each section below also shows a cut-out of just its own nodes.
@@ -49,8 +48,7 @@ The full tree is big, so each section below also shows a cut-out of just its own
 - Wires that come from another section enter through a **Group Input** on the left. It is named after what it carries
   (for example `flight 0 → 1` or `|f| where the grain starts`).
 - Wires that leave the section exit through a **Group Output** on the right.
-- Node titles such as `spot on tone 1` or `bounces: 1 near a node … 5 at an antinode` are the labels you will find in the
-  `.blend` file.
+- Node titles such as `spot on tone 1` or `bounces: 1 near a node … 5 at an antinode` are the labels shown in the node pictures.
 - Small "plumbing" nodes are collapsed to one line: **Position**, **Separate XYZ** and **Index** are folded shut.
 
 The plate is 2 units wide, from −1 to +1 in x and y, so the lengths in this tutorial are the file's own units. If you
@@ -415,7 +413,7 @@ position, so the group can be dropped anywhere as a field.
 
 Phase × 4: **Floor** is the tone (0–3), **Fraction** is `Time in tone`. `Previous` = (tone + 3) mod 4 (**Floored
 Modulo**, so 0 wraps to 3). Ten **Index Switch** nodes hold the table of the four tones: n, m, n2, m2 and Mix, each picked
-once by `Tone` and once by `Previous`. To change the music, change the `TONES` list in `build.py`.
+once by `Tone` and once by `Previous`. To change the music, change the four rows of that table.
 
 ## Appendix C · `PA_PlateRing`
 
@@ -483,7 +481,7 @@ period per loop, as a driver (no keyframes). In post, a little bloom (0.08, thre
 
 ## How it was rendered
 
-1. **Clay first.** `build.py -- --clay` saves `clay/chladni_clay.blend`, a Workbench copy (white sand, grey plate) that
+1. **Clay first.** A Workbench copy (white sand, grey plate)
    renders the whole loop in minutes. The motion was approved on that before any Cycles frame.
 2. **Cycles on a second machine.** The final 240 frames (1080², 128 samples) were rendered over the LAN on a Windows PC with
    an RTX 4060 (OptiX) through [Flamenco](https://flamenco.blender.org). The first frame takes about 80 s (the OptiX kernels
@@ -494,17 +492,12 @@ period per loop, as a driver (no keyframes). In post, a little bloom (0.08, thre
 
 ## Try it yourself
 
-1. Open `chladni.blend`, select **PA_Sand** and scrub the timeline. Watch a grain on an antinode, then one near a line.
-2. In section 2, change one `PA_ToNodalLines` node's **n** and **m** to two odd numbers, for example 1 and 3. The + cross
+1. In section 2, change one `PA_ToNodalLines` node's **n** and **m** to two odd numbers, for example 1 and 3. The + cross
    appears on that tone.
-3. Open `PA_ToNodalLines` (Tab) and set the Repeat Zone's **Iterations** to 1, then to 0. The lines blur, then vanish.
-4. In `PA_ToNodalLines`, frame *b*, set the halo probability to 0 and the stray probability to 0. The sand looks like a
+2. Open `PA_ToNodalLines` (Tab) and set the Repeat Zone's **Iterations** to 1, then to 0. The lines blur, then vanish.
+3. In `PA_ToNodalLines`, frame *b*, set the halo probability to 0 and the stray probability to 0. The sand looks like a
    drawing.
-5. In `PA_PlateMode`, frame *a*, set the warp Scale (0.17) to 0, then to 0.4.
-6. Change the modifier's **Seed**: a different sand, the same figures.
-7. Rebuild everything from scratch:
-   `Blender -b --factory-startup --python build.py`. In `build.py`, `TONES` sets the four tones, `NGRAINS` the
-   amount of sand, `WARP` the unevenness and `LINE_W`, `HALO_P`, `STRAY_P` the look of the lines. The tidy layout and
-   frames come back from `nodes_layout.json`. Nodes you add that are not in that file keep the plain automatic layout.
+4. In `PA_PlateMode`, frame *a*, set the warp Scale (0.17) to 0, then to 0.4.
+5. Change the modifier's **Seed**: a different sand, the same figures.
 
 *Made with Blender 5.2 Geometry Nodes for [Nodevember](https://nodevember.com) 2026, Day 4 · Brass.*

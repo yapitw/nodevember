@@ -15,14 +15,12 @@ Date: 2026-11-05  ·  Folder: 2026/day05-clockwork-v3-musicbox
 - Season emblems were too small to read; mound radius 0.82 → 0.78 to make room, emblems 0.075 → 0.10, and a flat kite-shaped index hand instead of a cone on a post.
 - Sound: the cylinder is pinned from a score (an original 4-bar tune, one bar per season, 80 bpm), and the comb is tuned diatonically A3 … C7. GN reads the score through two Index Switches (pin → tooth, pin → angle); each tooth's bend is the per-tooth sum of its pins' plucks (Accumulate Field by tooth, then Sample Index). The same score is synthesised in Python with Blender's audio engine (aud): cantilever-beam partials 1 : 6.27 : 17.55, tails wrapped round the loop and a circular (FFT) reverb, so the sound loops as seamlessly as the picture.
 
-- Tree pass 2 (after looking at the first renders): twigs only between 25 % and 75 % of a branch and shorter/thinner towards its tip, so the branch stays the leader (a twig on the very tip made branches look cut short); the trunk's first point sunk straight down into the mound (the leaning S cut its end square to the curve and lifted one side off the grass); whole tree × 1.15 (`TREE_S`) and branches × 1.3 to make up for the shorter twigs; leaves anchored on the wood with Curve to Points (they used to sit up to ±7.5 cm off it and hung in the air at the tips); tips taper with tip + (1 − tip)(1 − f)^k (a linear taper left blunt ends, a taper to 0 left spikes); crooks from two Ping-Pong triangle waves with corners on the control points, so twigs computed from the formula still land on the wood; leaves and blossom turned by the curve tangent (to one side of their twig) instead of away from the trunk, which made every branch look like a feather; cloche wall 0.95 → 1.10 (`DOME_H`).
+- Tree pass 2 (after looking at the first renders): twigs only between 25 % and 75 % of a branch and shorter/thinner towards its tip, so the branch stays the leader (a twig on the very tip made branches look cut short); the trunk's first point sunk straight down into the mound (the leaning S cut its end square to the curve and lifted one side off the grass); whole tree × 1.15 and branches × 1.3 to make up for the shorter twigs; leaves anchored on the wood with Curve to Points (they used to sit up to ±7.5 cm off it and hung in the air at the tips); tips taper with tip + (1 − tip)(1 − f)^k (a linear taper left blunt ends, a taper to 0 left spikes); crooks from two Ping-Pong triangle waves with corners on the control points, so twigs computed from the formula still land on the wood; leaves and blossom turned by the curve tangent (to one side of their twig) instead of away from the trunk, which made every branch look like a feather; cloche wall 0.95 → 1.10.
 - The limb formula became a node group, `PA_MB_Limb`: the twig section had grown to 198 nodes because every twig re-derives its branch; now it is 85 and the tree 552 (was 586). Same geometry to the vertex.
 
 ## Files
-- [x] musicbox.blend (+ build.py, which builds it: `Blender -b --factory-startup --python build.py`)
 - [x] _still_090.png (blossom) + _still_240.png (leaf-fall), full-quality frames from the loop
 - [x] loop.mp4 + loop_sound.mp4 (12 s, 30 fps, 1080², Cycles 128 spp; frames 1–160 on the Mac, 161–360 on NUC12 / RTX 4060 via Flamenco)
-- [x] musicbox.wav (the tune, `build.py -- --sound`, from the same score as the pins)
 - [x] tutorial/README.md (node-by-node walkthrough, node shots in tutorial/images)
 
 ## Caption
@@ -35,7 +33,7 @@ Rules: 100% Geometry Nodes, no keyframes, no simulation, no image textures
 Made with Blender Geometry Nodes.
 
 #nodevember #nodevember2026 #GeometryNodes #b3d
-(Bluesky/X: drop the description line; per-platform handles from `nodevember.py caption 5 ...`)
+(Bluesky/X: drop the description line)
 
 ## Alt text
 - A round brass music box with a pierced band of translucent green and amber enamel, under a tall glass cloche on a

@@ -11,8 +11,8 @@ modelled mesh. Everything is one Geometry Nodes tree that starts from a flat gri
 | File | What it is |
 |---|---|
 | [`../loop.mp4`](../loop.mp4) | the render, 1080 × 1080, 240 frames at 30 fps |
-| [`../origami.blend`](../origami.blend) | the scene; select **PA_PaperPlane** and open its Geometry Nodes modifier |
-| [`../build.py`](../build.py) | the script that builds the whole file (every node in this tutorial comes from it) |
+
+The `.blend` file and the build script are not published; this tutorial and the finished renders are.
 
 ---
 
@@ -30,7 +30,7 @@ Everything else in the tree is bookkeeping around that idea:
 
 ### How to read the screenshots
 
-In `origami.blend` the trees are laid out exactly as in the map below: one coloured frame per section. The material and
+The trees are laid out exactly as in the map below: one coloured frame per section. The material and
 `PA_Fold` are split into frames *a · b · c* in the same way.
 
 The full tree is big, so each section below also shows a cut-out of just its own nodes.
@@ -38,7 +38,7 @@ The full tree is big, so each section below also shows a cut-out of just its own
 - Wires that come from another section enter through a **Group Input** on the left. It is named after what it carries
   (for example `Phase`, `sheet` or `folded plane`).
 - Wires that leave the section exit through a **Group Output** on the right.
-- Node titles such as `A4 sheet` or `crisp facets` are the labels you will find in the `.blend` file.
+- Node titles such as `A4 sheet` or `crisp facets` are the labels shown in the node pictures.
 
 Click any screenshot to see it at full size.
 
@@ -292,13 +292,10 @@ Any motion driven only by Phase repeats perfectly every 240 frames.
 
 ## Try it yourself
 
-1. Open `origami.blend`, select **PA_PaperPlane** and scrub the timeline. Watch the modifier's node tree while you do.
+1. In your own build, scrub the timeline and watch the modifier's node tree while you do.
 2. In the timeline section, drag a window's **From Min / From Max** and see that move shift in time.
 3. Change the `fold in half` Multiply from 2.793 (160°) to 3.142 (180°). The fuselage closes flat.
 4. Open a `PA_Fold` node (Tab) and turn **Snap** to 0. The fold edges become staircases.
-5. Rebuild everything from scratch:
-   `Blender -b --factory-startup --python build.py`. In `build.py`, `ALPHA` sets the V opening, `FRAMES` the loop
-   length, and the `folds` list the creases. The tidy layout and frames come back from `nodes_layout.json`. Nodes you
-   add that are not in that file keep the plain automatic layout.
+
 
 *Made with Blender 5.2 Geometry Nodes for [Nodevember](https://nodevember.com) 2026, Day 1 · Origami.*

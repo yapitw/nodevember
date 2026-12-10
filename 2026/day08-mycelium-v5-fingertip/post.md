@@ -28,7 +28,7 @@ Date: 2026-11-08
 | 0.88 – 1 + hold | sporulation | spores drift from under the cap (unclamped clock in the hold) |
 
 ## Build log
-- Started from v4 Bonnet's build.py: growth clock, Float Curve schedule, Cap group, mushroom, moss, litter, canopy light.
+- Started from the v4 Bonnet build: growth clock, Float Curve schedule, Cap group, mushroom, moss, litter, canopy light.
 - Hand v1 (spheres along each finger, palm slab, back of the hand to the camera) read as a ☝ but looked tubular and
   boxy. User note: "手的型狀可以再優化一下". Hand v2:
   - Finger group: three bones with an oval section, slimmer mid-bone, a pad shifted to the palm side, and a bony
@@ -62,8 +62,8 @@ Date: 2026-11-08
   The frames are copied home and encoded into loop.mp4 / render.png with vignette and grain.
 - Farm run: 360 frames in 67 min, all from the farm node. Mean luma has no step over 1 level anywhere, and the hold drifts
   by at most 0.04 a frame (no flicker).
-- The last frame is a close-up without the hand, so the hand is missing from the story there. `still_wide.py` renders
-  a second still from piece.blend at frame 360 on the opening shot's line, camera lower so the cap meets the dark
+- The last frame is a close-up without the hand, so the hand is missing from the story there. A second still is
+  rendered at frame 360 on the opening shot's line, camera lower so the cap meets the dark
   wood above the foliage: render-wide.png (Mac, 35 s).
 - Sun (2026-11-10, "陽光的感覺不夠強烈"): the sun came from behind-left, so the camera saw only the hand's shadow
   side (N · L ≈ −0.2 on camera-facing stone) and the shot read as overcast. A stronger sun with a dimmer sky and fill
@@ -80,9 +80,9 @@ Date: 2026-11-08
   the stem and the cap edge glow; shadows run towards the camera. The farm node was offline, so all 360 frames went on
   the Mac (Metal, one device). The front-lit render is kept outside the repo; render-wide.png redone; the
   tutorial trick is now "put the sun behind the subject" with a three-way figure.
-- Mac run (backlit): 360 frames in 99 min (render_frames.sh, one attempt, no crash). Largest mean-luma step 0.6
+- Mac run (backlit): 360 frames in 99 min (one attempt, no crash). Largest mean-luma step 0.6
   (frames 140–160, the camera moving in off the bright moss), mean 0.11, hold ≤ 0.12: no flicker. Under the backlight
-  the trunks face the camera in shadow, so the light-link figure is rendered from the first render's .blend.
+  the trunks face the camera in shadow, so the light-link figure is rendered from the first render's scene.
 - Stem seat (2026-11-10, "最後一個場景感覺指尖和蘑菇沒接上"): the SDF fillet, mean and weathering leave the stone
   2 mm below `FINGERTIP` (the bones' tip), so the stem's flat foot ring hovered 0.7–1.6 mm over the stone, and the knot
   was hidden inside the stem's flare. Now a Raycast finds the stone under the fingertip, the stem starts 1.5 mm
@@ -93,8 +93,7 @@ Date: 2026-11-08
 - Farm run 3 (seated stem): 360 frames in 71 min, all from the farm node. The mean-luma curve follows the Mac run's
   within 0.03 per step (the dip at frames 140–162 is the camera moving in off the moss), so no flicker; frames
   1–119 sit about 1 level brighter than the Mac's (OptiX vs Metal), uniform across the shot. Joint crop at frame 360:
-  the stem rises out of the felt, no gap. render-wide.png re-rendered on the Mac (`still_wide.py -- --camz -7
-  --lift 4 --tx 1.5 --fstop 0.08`, then vignette + still grain). Tutorial crops and figures redone (stem-seat.jpg new).
+  the stem rises out of the felt, no gap. render-wide.png re-rendered on the Mac (camera lower and lifted, f-stop 0.08, then vignette + still grain). Tutorial crops and figures redone (stem-seat.jpg new).
 - Tutorial: the repeated hand helpers became node groups (PA_Bone, PA_Knuckle, PA_Capsule, PA_Nail, PA_Rosettes), and
   every frame got a "N · Title" or "a · Title" label. Proven unchanged: evaluated vertex counts and coordinate sums at
   frames 120 and 300 match (the mycelium differs by 0.001 summed over 286 705 points, float noise), and the stone
@@ -102,13 +101,10 @@ Date: 2026-11-08
   the hand, finger, mycelium, stone, light link and camera; the mushroom, moss and clock link to the v4 tutorial.
 
 ## Files
-- [x] piece.blend (Cycles 128 spp, 1080², persistent data; `save_final.py` writes it from build.py)
 - [x] render.png (frame 360: the close-up, vignette + grain)
-- [x] render-wide.png (the whole hand with the grown mushroom, frame 360; `still_wide.py`)
+- [x] render-wide.png (the whole hand with the grown mushroom, frame 360)
 - [x] loop.mp4 (15 s, 24 fps, 1080², vignette + temporal grain; 360 frames on the farm, backlit, stem seated)
-- [ ] nodes.png (node tree screenshot, readable)
-- [x] tutorial/README.md (node-by-node walkthrough; node cut-outs in tutorial/images, figure scripts in tutorial/src)
-- [ ] extra: hand sweep / breakdown
+- [x] tutorial/README.md (node-by-node walkthrough; node cut-outs in tutorial/images)
 
 ## Caption
 Mastodon (357/500):
@@ -127,7 +123,6 @@ Mastodon (357/500):
 Bluesky / X: the same without the middle paragraph (handles @nodevember.bsky.social / @Nodevember). Instagram and
 Blender Artists add: "Rules: all geometry from Geometry Nodes on empty objects: the stone hand is a skeleton of bones
 melted by an SDF grid, the mycelium is shortest paths on its mesh. No simulation, image textures or assets."
-(`nodevember.py caption 8 --tools "Blender Geometry Nodes, Cycles" --title "Fingertip / 指尖" --constraint … --note …`)
 
 ## Alt text
 - loop.mp4: A weathered stone hand stands in sunlit fern moss on a dark forest floor, one finger pointing up, with a

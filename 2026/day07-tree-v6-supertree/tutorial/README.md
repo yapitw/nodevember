@@ -15,9 +15,8 @@ simulations or keyframes. The timing is done with drivers: a clock in the shader
 |---|---|
 | [`../awakening.mp4`](../awakening.mp4) | the render: 960 × 960, 192 frames at 24 fps (8 s), EEVEE 64 samples |
 | [`../render.png`](../render.png) | the hero still, 1440 × 1440, frame 168, EEVEE 96 samples |
-| [`../piece.blend`](../piece.blend) | the scene. Each **PA_Supertree_01 … 11** object, **PA_Skyway**, **PA_RainGarden**, **PA_GardenAndSkyline** and **PA_LowRainMist** has one Geometry Nodes modifier |
-| [`../build.py`](../build.py) | the script that builds the whole file; every node in this tutorial comes from it |
-| [`../verify.py`](../verify.py) | checks the saved file: the audit, the light skin's shape and the steel frame's topology |
+
+The `.blend` file and the build scripts are not published; this tutorial and the finished renders are.
 
 Units: **1 unit = 1 m.** The big left tree is 40 m tall; its light bowl is about 20 m across and its branch tips
 reach about 39.5 m across.
@@ -48,7 +47,7 @@ Everything else answers one of these questions:
 
 ### How to read the screenshots
 
-Each tree in `piece.blend` is laid out in coloured frames, one per step, in the order the data flows. The frames in
+Each tree is laid out in coloured frames, one per step, in the order the data flows. The frames in
 the object trees are numbered `1 · Planted trunk`, `2 · Crown framework` and so on. The frames in the helper groups
 are lettered `a · Quarter-ellipse bowl`, `b · Straight branch fringe`.
 
@@ -56,10 +55,10 @@ are lettered `a · Quarter-ellipse bowl`, `b · Straight branch fringe`.
   a **Group Input** on the left, named after what they carry, such as `trunk radius r = 0.0625 h`. Wires that leave go
   to a **Group Output** on the right. Geometry with a material leaving a frame is named after the material, such as
   "PlantingFelt parts".
-- Node titles such as `crown radius R(u)` or `arrival = 1.05 delay + 1.65 flow` are the labels in the `.blend`.
+- Node titles such as `crown radius R(u)` or `arrival = 1.05 delay + 1.65 flow` are the labels shown in the node pictures.
   **Store Named Attribute** nodes are titled with the attribute they write (`frame_radius`, `panel_u`, `delay`,
   `flow`).
-- `build.py` uses a few small helpers everywhere, and each one turns into a handful of nodes. A clamp is a Maximum
+- The build uses a few small helpers everywhere, and each one turns into a handful of nodes. A clamp is a Maximum
   and a Minimum. A smoothstep is a clamp followed by t²(3 − 2t). A tube is a **Curve Circle** used as the profile of a
   **Curve to Mesh**. `shade` is **Set Shade Smooth** plus **Set Material**.
 
@@ -87,7 +86,7 @@ Click any screenshot to see it at full size.
 
 ![Timeline in seconds: tree 01 light climbs 0–1.65 s and fades in until 2.3 s, its crown light ramps 1–2.4 s; the skyway lights from its right end to its left end 1.79–3.44 s; tree 02 climbs 2.1–3.75 s, its crown light 3–4.4 s; the nine grove trees climb, staggered, from 3.05 to 5.9 s and their crown lights ramp 3.9–6.45 s; from 6.55 s to 8 s is shaded as the hold](images/timeline.png)
 
-Each bar is computed from `build.py`: frame = 1 + 24 × seconds. In the grey band (from 6.55 s, frame 158, to the
+Each bar is computed in the build: frame = 1 + 24 × seconds. In the grey band (from 6.55 s, frame 158, to the
 end) every light is fully on and nothing changes. The hero still is frame 168, 6.96 s in.
 
 ---
@@ -186,7 +185,7 @@ The same group is reused in the garden beds (section 9), only bigger.
 
 Frame `2 · Crown framework` of the tree holds a single node: the group `Connected branching framework`, which is
 `PA_SupertreeCrownFrame`. It has three outputs. **Geometry** is the steel you see. **Skeleton** is the welded
-centre-line graph that `verify.py` checks. **Bay** is two neighbouring modules alone, for the inspection picture.
+centre-line graph that a check script confirms. **Bay** is two neighbouring modules alone, for the inspection picture.
 
 ![The whole PA_SupertreeCrownFrame tree in four frames: Curved main rib, Two rib modules, Two mirrored families, Weld and section the steel](images/nodes-frame.png)
 
@@ -272,7 +271,7 @@ makes the main rib 0.20 × 0.14 m and a long rail 0.17 × 0.12 m.
 
 ### Trick · weld first, then give it thickness
 
-The weld turns the module bars into one connected graph. For tree 01, `verify.py` finds 1,984 vertices and 2,048
+The weld turns the module bars into one connected graph. For tree 01, a check script finds 1,984 vertices and 2,048
 edges in a single component, with 128 tips (degree 1) and 256 three-way joints (degree 3). Because the stations are
 shared nodes, the bars of a module meet exactly, and a weld distance of 0.2 mm is enough. Sweeping the profile only
 after the weld means that each straight bar is one clean box, with no doubled caps buried inside the joints.
@@ -304,9 +303,9 @@ closes it: a 192-point **Curve Circle** at the rim radius × 0.96, 0.18 m above 
 
 ### Trick · parameterise from position, not index
 
-The comment in `build.py` says it: *Blender Grid stores Y fastest*. If you derive u and a from the vertex **Index**
+The build script's own comment says it: *Blender Grid stores Y fastest*. If you derive u and a from the vertex **Index**
 with a guessed stride, a wrong guess sends some rows from the neck to the rim and makes long bridge faces across the
-bowl. Reading u and a from the grid's own X and Y avoids the guess. `verify.py` checks the result: every vertex of the
+bowl. Reading u and a from the grid's own X and Y avoids the guess. A check script confirms the result: every vertex of the
 evaluated skin lies on the quarter ellipse to within 0.0001 (it measures 1 × 10⁻⁶), and no edge is longer than 1 m.
 
 ### The panel material
@@ -405,7 +404,7 @@ The glowing skin lights very little of the scene around it. So each tree also ha
 `300+3700*min(1,max(0,((frame-1)/24-{delay}-1.0)/1.4))`
 
 That is 300 W until delay + 1 s, then a straight ramp to 4,000 W over 1.4 s. For tree 01 that is 1.0–2.4 s, just as
-its bowl comes on. The `{delay}` is written into the expression when `build.py` runs.
+its bowl comes on. The `{delay}` is written into the expression when the scene is built.
 
 > **Try it:** on **PA_Supertree_02**, set Lighting Delay from 2.0 to 0. Its trunk and bowl now light together with
 > tree 01, but its crown light still ramps at 3.0–4.4 s, because that driver has 2.0 typed into it. Edit the driver
@@ -418,7 +417,7 @@ its bowl comes on. The `{delay}` is written into the expression when `build.py` 
 ![The PA_Supertree_01_GN tree: a Group Input with Height, Crown Radius, Ribs, Plant Density, Lighting Delay and Seed, feeding one PA_SupertreeArchitecture group node](images/nodes-object.png)
 
 Each tree is its own object with its own tiny tree: one `PA_SupertreeArchitecture` node fed by six modifier
-controls. The values come from the `TREES` list in `build.py` (x, y, Height, Crown Radius, Lighting Delay). Ribs is
+controls. The values come from a list in the build, one row per tree (x, y, Height, Crown Radius, Lighting Delay). Ribs is
 32 everywhere, Plant Density is 8 on the two front trees and 3.5 on the others, and Seed is 21 + 17 × index.
 
 | Tree | Position (m) | Height | Crown Radius | Lighting Delay |
@@ -503,7 +502,7 @@ Eight pairs of cables hang the deck. Those at t = 0.07, 0.13, 0.20, 0.28 run up 
   `Far land fades into blue-hour haze` mixes towards the sky colour with distance, so the far land doesn't end as a
   black wall. A belt of 200 low bushes sits on the same height field.
 - `3 · Skyline`: 36 boxes, 9–32 m tall and 3–8 m wide, between y = 230 and 290 m. Each base sits 0.35 m below
-  `shared ground height` at its centre, so every tower is seated in the land. `tools/inspect_skyline.py` checks
+  `shared ground height` at its centre, so every tower is seated in the land. A check confirms
   that: 180 samples (the centre and four corners of every tower) are all below the ground surface. The glass has
   lit window bands from a modulo on height and a noise.
 - `4 · Conservatory domes`: the upper half of an ico sphere, scaled into two domes. **Mesh to Curve** on the same
@@ -534,11 +533,11 @@ never float or sink by more than the 0.35 m it is set into the ground, wherever 
 
 - **Engine:** EEVEE (Blender 5.2) with ray tracing on, AgX "Medium High Contrast", exposure 0.8. `pb.post` adds a
   little bloom and fog in the compositor.
-- **Hero still:** `build.py --hero`, 1440 × 1440, 96 samples, frame 168.
+- **Hero still:** A hero render, 1440 × 1440, 96 samples, frame 168.
 - **Animation:** 960 × 960, 64 samples, 192 frames. It was rendered on a small LAN render farm (Flamenco on one PC
-  with an RTX 4060) in about 16 minutes, so about 5 s per frame. `finish.py` encoded the MP4 and the preview GIF and
+  with an RTX 4060) in about 16 minutes, so about 5 s per frame. The MP4 was encoded and the preview GIF and
   checked that all 192 frames decode.
-- **Checks:** `verify.py` writes `checks/verification.json`: the procedural audit, the light skin's ellipse error and
+- **Checks:** a check script confirmed the procedural audit, the light skin's ellipse error and
   edge lengths, the frame's graph (one component, 128 tips, 256 joints), a clearance check between non-neighbouring
   bars (no intersections), and the crown-light power at five frames.
 
@@ -549,7 +548,7 @@ never float or sink by more than the 0.35 m it is set into the ground, wherever 
 1. **Reshape every crown at once.** In `PA_CrownProfile`, change the 0.25 in the height formula (frame b) to 0.35.
    The bowl gets deeper: the rim moves up by 0.1 h, and the ribs and branch stations follow it. The dark cap does not
    move. On the hero tree the rim is now at 40 m, above the top of the cap (39.3 m), so a ring of light shows over
-   the lid. (`verify.py` would now fail its ellipse check, because it tests against 0.25.)
+   the lid. (The ellipse check used during the build would now fail, because it tests against 0.25.)
 2. **Open up the steel.** On **PA_Supertree_01**, set Ribs to 20. Section scale is min(1, 32 / 20) = 1, so the bars
    keep their size, but there are fewer of them, and the light shows between them in wide gaps.
 3. **Change the wave.** Give the grove trees delays in order of distance (3.0 for the nearest, up to 4.0 for tree
@@ -558,16 +557,6 @@ never float or sink by more than the 0.35 m it is set into the ground, wherever 
    starts at the cap and runs down the bowl and the trunk.
 5. **A bigger tree.** Set **PA_Supertree_01** to Height 55. The trunk gets taller and thicker and the crown rises,
    keeping its Crown Radius. But the skyway still ends at 23.2 m, inside the trunk and below the new balcony at
-   31.9 m. Move `BRIDGE[0]` in `build.py` and rebuild.
-6. **Rebuild from scratch.** From the repository root:
-
-   ```sh
-   /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup \
-       --python nodevember/2026/day07-tree-v6-supertree/build.py -- --preview
-   /Applications/Blender.app/Contents/MacOS/Blender -b nodevember/2026/day07-tree-v6-supertree/piece.blend \
-       --python nodevember/2026/day07-tree-v6-supertree/verify.py
-   ```
-
-   The first command writes `piece.blend`, `checks/audit.json` and `preview.png`. Add `--hero` for the 1440² still.
+   31.9 m. Move the skyway's first anchor in your own build to match.
 
 *Made with Blender 5.2 Geometry Nodes for [Nodevember](https://nodevember.com) 2026, Day 7 · Tree.*

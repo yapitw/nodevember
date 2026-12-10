@@ -8,7 +8,7 @@ course in each cell. The camera drifts forward one bay (6.3 m) in 10 seconds. Th
 the same distance ahead the whole time. Frame 301 is frame 1, so the walk never ends and the loop never shows a seam.
 
 Nothing is modelled, simulated, keyframed or textured with an image. One Geometry Nodes object builds every stone from
-about twenty numbers at the top of `build.py`, and the procedural audit reports no issues.
+about twenty numbers (bay width, bay length, crown height and so on), and the procedural audit reports no issues.
 
 ![Eight frames of the loop, from frame 1 to frame 300: the camera moves about 0.8 m between pictures and the nave slides past, while the rose window stays at the bottom right](images/storyboard.jpg)
 
@@ -16,10 +16,8 @@ about twenty numbers at the top of `build.py`, and the procedural audit reports 
 |---|---|
 | [`../color/loop.mp4`](../color/loop.mp4) | the final loop: 1080 × 1080, 300 frames at 30 fps (10 s), Cycles, 256 samples |
 | [`../eevee/loop.mp4`](../eevee/loop.mp4) | the same walk rendered in EEVEE, looking 10° higher: 128 samples, about half the render time (see *The EEVEE version*) |
-| [`../rouen.blend`](../rouen.blend) | the scene. Select **PA_Rouen** and open its Geometry Nodes modifier (`PA_Rouen_GN`). |
-| [`../color/rouen_color.blend`](../color/rouen_color.blend) | the render copy: the same tree split into a moving nave and a still west end (see *How it was rendered*) |
-| [`../clay/rouen_clay.blend`](../clay/rouen_clay.blend), [`../clay/loop_masonry_v4.mp4`](../clay/loop_masonry_v4.mp4) | the white model and its loop |
-| [`../build.py`](../build.py) | the script that builds the whole file. Every node in this tutorial comes from it. |
+
+The `.blend` files and the build scripts are not published; this tutorial and the finished renders are.
 
 ![Left: the white model in Workbench with the glass removed. Right: the final colour frame 1](images/clay-vs-colour.png)
 
@@ -52,17 +50,15 @@ The rest of the tree builds the walls the vault stands on, and the stone that co
 
 Every recipe that is used more than once is a **node group**, and so are the two big assemblies. The main tree,
 `PA_Rouen_GN`, is only 99 nodes in four coloured frames. Most of what it calls lives in groups. This tutorial follows
-the main tree section by section, and opens each group (*Inside `PA_…`*) where it first appears. Press **Tab** on a
-group node in the `.blend` to go inside it.
+the main tree section by section, and opens each group (*Inside `PA_…`*) where it first appears.
 
 - A big group is split into frames *a · b · c …*, and each frame has its own cut-out. In a cut-out, wires from
   another frame enter through a **Group Input** on the left and leave through a **Group Output** on the right. They are
   named after what they carry: `Wall parts` means "geometry that has just had the wall material set".
-- Node titles in `code` style, such as `omit slivers fully covered by the diagonal rib`, are labels you will find in
-  the `.blend` file. A group node's title says what that call does, for example `wall ribs (formerets)`.
+- Node titles in `code` style, such as `omit slivers fully covered by the diagonal rib`, are labels shown in
+  the node pictures. A group node's title says what that call does, for example `wall ribs (formerets)`.
 - Small nodes titled like `132 section points (x, y)` are **Index Switch** nodes holding a fixed list of points: the
-  cross-section of a moulding, a rib or the pier. Their value sockets are hidden. Select one and press **Ctrl+H** to
-  see the numbers.
+  cross-section of a moulding, a rib or the pier. Their value sockets are hidden in the pictures.
 
 Lengths are in metres. The nave is 11 m wide wall to wall, a bay is 6.3 m long, and the vault's crown is 28 m above the
 floor, as at Rouen. Click any screenshot to see it at full size.
@@ -117,8 +113,8 @@ The groups, in the order this tutorial opens them:
 | `BRICK`, `JOINT` | 0.78, 0.008 | target stone length and joint width |
 | `WEST` | 17.3 × B ≈ 109 m | the west wall, fixed ahead of the camera |
 
-The groups read these constants when `build.py` runs. A value that changes from call to call, such as an opening's
-width or a rib's section, is a group input instead, and you can change it in the node editor.
+The groups read these constants when the tree is built. A value that changes from call to call, such as an opening's
+width or a rib's section, is a group input instead.
 
 ---
 
@@ -142,8 +138,8 @@ its y direction, it starts at the far end of its bay, `y0 + B`. Both then cover 
 The section ends with **Realize Instances** and stores `tone` = 1 on all the wall stone. The vault stones get their own
 `tone` in section 3.
 
-> **Try it:** change `K1` from 19 to 5. The nave now ends about 38 m ahead of the camera, and you see sky between the
-> last bay and the west wall, which stays at `WEST`. The loop also breaks: the nave's open end slides 6.3 m during the
+> **What if:** `K1` were 5 instead of 19? The nave would end about 38 m ahead of the camera, and you would see sky between the
+> last bay and the west wall, which stays at `WEST`. The loop would also break: the nave's open end slides 6.3 m during the
 > loop and jumps back at the seam. That is why the nave runs on 17 bays past the west wall.
 
 ### Inside `PA_Bays`
@@ -194,9 +190,9 @@ The cutters are not joined first. Each `lancet cutter` has two outputs, `Jamb` a
 the boolean's multi-input socket on its own, with **Self Intersection** on. When the overlapping cutters were joined
 into one mesh before the boolean, the solver kept half-cylinders standing inside the nave.
 
-> **Try it:** in `build.py`, set every extra width in `ORDERS` to 0: `((0.0, 0.0), (0.0, -0.28), (0.0, -0.62))`. The
-> three cuts are now the same width, so every opening becomes one straight-sided hole through 1.6 m of wall. The three
-> mouldings of frame b still sit at their three depths, but now they line a plain reveal, and the wall goes flat.
+> **What if:** every extra width of the three cutters were 0 (instead of 0, −0.28 and −0.62)? The
+> three cuts would be the same width, so every opening would become one straight-sided hole through 1.6 m of wall. The three
+> mouldings of frame b would still sit at their three depths, but they would line a plain reveal, and the wall would go flat.
 
 ### Inside `PA_LancetCutter`
 
@@ -251,8 +247,8 @@ arch. This group shades everything smooth, then stores `sharp_edge` on edges who
 (`sharp where the faces meet at more than 24°`). The carving's corners stay crisp, and the arch's gentle bend stays
 smooth.
 
-> **Try it:** in `_stone_normals()`, change `math.radians(24)` to `math.radians(1)`. Each step along a 40-point arc bends
-> by about 1.5°, so now every step is "sharp", and the arches and ribs show their facets like cut polygons.
+> **What if:** the smoothing angle were 1° instead of 24°? Each step along a 40-point arc bends
+> by about 1.5°, so every step would be "sharp", and the arches and ribs would show their facets like cut polygons.
 
 ### c · Tympanum, triforium, rail, tracery and glass
 
@@ -275,8 +271,8 @@ From the floor, at about 75° elevation, the reveal hides it completely. Here th
 behind the inner face, so the windows read from below. The string courses are stepped corbels, not a round roll: from
 28 m away, a free roll under a ledge reads as a pipe.
 
-> **Try it:** in `wall_bay()`, delete the line `trim.append(tracery(g, yc, -0.48))`. The clerestory becomes one wide
-> pointed light, glazed only with the glass's own diamond quarries. It now looks far too big for the wall.
+> **What if:** the clerestory tracery were left out? The clerestory would become one wide
+> pointed light, glazed only with the glass's own diamond quarries. It would look far too big for the wall.
 
 ### d · Pier and vaulting shaft
 
@@ -321,12 +317,12 @@ are no joints to hide.
 
 ### Trick · check the joint before building it
 
-A Python `assert` in `continuous_pier()` tests 4 points on every edge of the pilaster outline against the capital's top
+An assertion in the build step for the pier tests 4 points on every edge of the pilaster outline against the capital's top
 outline: "the upper shaft must lie completely inside its capital bearing". If a later edit to the pilaster pokes a
 moulding out past the capital, the build stops instead of producing a ring with a hole in it.
 
-> **Try it:** in `continuous_pier()`, change the capital's last scale (`(seat, 1.080, 0)`) to 1.0. The build stops on
-> the assert above: without the flare, the pilaster's rolls stand outside the capital.
+> **What if:** the capital's last scale were 1.0 instead of 1.080? The build would stop on
+> the assertion above: without the flare, the pilaster's rolls stand outside the capital.
 
 ### e · The aisle behind
 
@@ -356,8 +352,8 @@ The *lift* lowers each rib below the vault surface, so its soffit hangs below th
 squashed to 45 % in height. `one boss per bay` hangs it at 27.58 m, at the centre of every bay. Rouen has no ridge rib,
 so there is none here.
 
-> **Try it** (in the node editor, no rebuild): set the diagonal call's **Kind** to 1. The diagonal ribs vanish, because
-> that call now draws on top of the wall ribs. You can see the bare groins, where the courses of the two cell families
+> **What if:** the diagonal call's **Kind** were 1? The diagonal ribs would vanish, because
+> that call would draw on top of the wall ribs. You would see the bare groins, where the courses of the two cell families
 > meet on a skew line.
 
 ### Inside `PA_HalfArch`
@@ -393,8 +389,8 @@ Every rib and the mortar bed call it. The cells use the same curve in angle form
 `z = Zs + rz sin θ` describe the same ellipse. Because they all share one curve, they meet exactly. The diagonal rib
 lies on the cells' crease, and the transverse arch lies on the cells' end, with no gap to hide.
 
-> **Try it:** set `RHO = 1.0` and rebuild. The vault becomes round-arched, and the bay looks Romanesque. Ribs, cells and
-> mortar all follow, because they share `P`. The wall arches don't change: they use `PA_LancetCutter`, which is always
+> **What if:** `RHO` were 1.0? The vault would become round-arched, and the bay would look Romanesque. Ribs, cells and
+> mortar would all follow, because they share `P`. The wall arches don't change: they use `PA_LancetCutter`, which is always
 > equilateral.
 
 ---
@@ -424,8 +420,8 @@ course. **Row gap** is the 8 mm joint as a fraction of that arc, worked out in `
 `Zs + P(min(u, v))` and pushed 6 cm along its normal. It is copied once per bay (`one bed per bay`). Without it, light
 would leak through the 8 mm joints. With it, the joints read as dark warm mortar.
 
-> **Try it** (in the node editor): set the transverse call's **Courses** to 22. Its courses are now 45 cm tall instead
-> of 23 cm, while the wall cells keep their 24 cm courses. The two kinds of cell now look as if different masons laid
+> **What if:** the transverse call's **Courses** were 22? Its courses would be 45 cm tall instead
+> of 23 cm, while the wall cells keep their 24 cm courses. The two kinds of cell would look as if different masons laid
 > them.
 
 ### Inside `PA_VaultCells`
@@ -486,14 +482,14 @@ are the only place where the two families differ.
 
 Because the mapping goes through the parameter, the stone that meets a diagonal is cut on the diagonal's skew line,
 and every face lies exactly on the barrel. There are no flat boxes sticking out of a curved surface.
-`masonry_review.json` measured the worst soffit error at under 0.008 mm, over 432 + 504 closed stones per bay.
+A check measured the worst soffit error at under 0.008 mm, over 432 + 504 closed stones per bay.
 
 **Flip Faces.** The four quarters of a cell are mirror images (`side` × `half`), and a mirror turns a mesh inside out.
 `consistent winding on all four mirrored cells` flips the two quarters that are mirrored an odd number of times
 (`which quarters are mirrored`): `side × half` < 0 for the wall cells, > 0 for the transverse cells.
 
-> **Try it:** change `BRICK = 0.78` to `0.4` and rebuild. Each row now has about twice as many stones. The vault reads as
-> brick, not cut stone, and the mesh almost doubles.
+> **What if:** `BRICK` were 0.4 instead of 0.78? Each row would have about twice as many stones. The vault would read as
+> brick, not cut stone, and the mesh would almost double.
 
 ---
 
@@ -539,9 +535,9 @@ bay is invisible.
 
 ![PA_LimestoneNoise: stone_position split into x, y, z; y turned into an angle; cosine and sine times the radius; a 4D Noise Texture; output Factor](images/nodes-limestone-noise.png)
 
-> **Try it:** in `build()`, multiply Phase by `2 * B` instead of `B`. The loop still closes, because two bays is also
-> a period of the nave and of the noise, but the camera now walks twice as fast: 1.26 m/s instead of 0.63 m/s. One
-> side effect: the clerestory lights' drivers still move one bay per loop, so their light drifts off the windows.
+> **What if:** Phase were multiplied by `2 * B` instead of `B`? The loop would still close, because two bays is also
+> a period of the nave and of the noise, but the camera would walk twice as fast: 1.26 m/s instead of 0.63 m/s. One
+> side effect: the clerestory lights would still move one bay per loop, so their light would drift off the windows.
 
 ---
 
@@ -586,8 +582,8 @@ AgX Medium High Contrast, exposure 0.92.
 
 ![Close-up of the upper vault in daylight: axial courses in the ochre cells end cleanly on the moulded diagonal ribs at each rosette boss](images/vault-detail.jpg)
 
-`rouen.blend` evaluates the whole tree, booleans included, on every frame. That is 3.76 million vertices. For the
-animation, `prepare_color_video.py` makes `color/rouen_color.blend`. It splits the tree into two objects: the nave
+The scene evaluates the whole tree, booleans included, on every frame. That is 3.76 million vertices. For the
+animation, the tree is split into two objects: the nave
 without the walk Transform, and the still parts. A driver then moves the nave *object* by
 `−6.3 × fract((frame − 1)/300)`. The geometry is the same (in the white-model test, cached and live frames differed by
 at most 0.016 mean RGB on a 0–255 scale), but it is evaluated once, and **Persistent Data** keeps it between frames.
@@ -595,9 +591,9 @@ at most 0.016 mean RGB on a 0–255 scale), but it is evaluated once, and **Pers
 - Cycles, 1080 × 1080, 256 samples (adaptive threshold 0.01, at least 64), Blackman-Harris filter 0.9 px, OpenImageDenoise
   (accurate prefilter), fixed seed. No motion blur, no depth of field, no glow.
 - The Ambient Occlusion nodes in the materials use 4 rays instead of 16, which changes a frame by 0.24 mean RGB.
-- The 300 frames were split between the Mac (Metal, about 53 s a frame, 133 frames) and an RTX 4060 on the LAN
+- The 300 frames were split between the Mac (Metal, about 53 s a frame, 133 frames) and an RTX 4060 on a local network
   through Flamenco (OptiX, about 33 s a frame, 167 frames). Frame 1 from the two devices differs by 0.26 mean RGB.
-- Seam check (`color/loop_review.json`): every step between neighbouring frames is 3.66–4.11 mean RGB (median 3.79).
+- Seam check: every step between neighbouring frames is 3.66–4.11 mean RGB (median 3.79).
   The step from frame 300 back to frame 1 is 3.66, so the seam is no different from any other frame.
 
 The loop was rendered before the tree was split into node groups. The grouped tree builds the same vault, ribs, mortar
@@ -606,7 +602,7 @@ are now computed in single precision and the exact solver triangulates a few coi
 Workbench renders from three views, fewer than 30 of 810,000 pixels changed by more than 8 levels.
 
 The camera is at (1.5, −1, 2), beside the nave's axis. It is turned 32° towards the far wall, tilted 48° up, with a
-22 mm lens. `build.py -- --cam x,y,z,pitch,lens,roll,yaw` overrides it.
+22 mm lens.
 
 ---
 
@@ -614,9 +610,9 @@ The camera is at (1.5, −1, 2), beside the nave's axis. It is turned 32° towar
 
 ![Frame 1 side by side. Left: Cycles, cool daylight on the near wall and a grey far wall, with the rose window at the far end. Right: EEVEE, looking 10° higher so the far end stays out of frame, warmer, with the vault filling more of the picture](images/cycles-vs-eevee.jpg)
 
-The same scene also renders in EEVEE, at 128 samples, in about 27 s a frame on the Mac or 23 s on the LAN farm's RTX
-4060, instead of 53 s in Cycles. The geometry and the materials don't change at all. `eevee/prepare_eevee.py` opens
-`color/rouen_color.blend`, switches the engine, adds baked light, and saves `eevee/rouen_eevee.blend`. Four problems had
+The same scene also renders in EEVEE, at 128 samples, in about 27 s a frame on the Mac or 23 s on a networked RTX
+4060, instead of 53 s in Cycles. The geometry and the materials don't change at all. The scene is copied, the engine
+switched and baked light added. Four problems had
 to be solved on the way, and the last one is the interesting one.
 
 ### 1 · Indoors, EEVEE needs baked light
@@ -663,8 +659,7 @@ distance from the camera, so it travels with the viewer. Three artefacts came fr
 - **Clipping at the far end.** The vault and the side walls slide *into* the fixed west wall, and the vault's section
   changes through each bay, so the line where they meet moved every frame and looked like geometry passing through the
   wall. No wall shape can hide that while the wall stands still and the nave moves. The EEVEE view therefore looks
-  10° higher than the Cycles one (pitch 58° instead of 48°, same position, yaw and lens; `CAM_PITCH` in
-  `prepare_eevee.py`), which keeps the whole west wall, rose window included, out of frame. The vault now runs out of
+  10° higher than the Cycles one (pitch 58° instead of 48°, same position, yaw and lens), which keeps the whole west wall, rose window included, out of frame. The vault now runs out of
   the bottom-right corner instead of ending.
 
 ### 4 · Trick · bake an endless nave
@@ -692,9 +687,9 @@ The fix happens only during the bake:
 Everything is put back before the file is saved. The drift over one bay fell from 10 to 2.3 (half size), and at full
 quality, before any fade, the seam measured 4.9 against 3.0 for an ordinary step (at the earlier, lower view).
 
-**Closing the last two levels.** `render_eevee.py --alt` renders an *alt pass* with the nave and its window lights one
+**Closing the last two levels.** A second render, the *alt pass*, renders the loop with the nave and its window lights one
 bay further on (the drivers use `phase − 1` instead of `fract(phase)`). The geometry is identical, because the nave is
-periodic; only the baked light is shifted by a bay, so **alt frame 301 is exactly main frame 1**. `eevee/crossfade.py`
+periodic; only the baked light is shifted by a bay, so **alt frame 301 is exactly main frame 1**. A crossfade
 blends the main pass into the alt pass over the last second:
 
 `loop = (1 − φ) · main + φ · alt`, with φ = (frame − 270) / 30 for frames 271–300
@@ -703,51 +698,28 @@ Blending two renders would normally give ghosts, but every edge is in the same p
 mixes. The first version needed the blend across the whole loop (600 frames), because undoing 10 levels in a short fade
 showed as the vault darkening. With 2 levels left, 30 extra frames are enough.
 
-Seam check (`eevee/loop_review.json`): ordinary steps are 2.77–3.25 mean RGB (median 2.98), and the step from frame 300
+Seam check: ordinary steps are 2.77–3.25 mean RGB (median 2.98), and the step from frame 300
 back to frame 1 is 3.19. The vault stays between 76.3 and 78.8 all the way round.
 
 **Rendering it.** All 330 frames run on the farm through Flamenco (about 23 s a frame, plus about 27 s at the start of
-each 25-frame chunk). The farm can't apply the `--alt` driver change at render time, so it gets its own copy,
-`eevee/rouen_eevee_alt.blend`. Mac and farm frames differ by about 3 levels with the jittered fill shadow, so a single
-pass stays on one device; a small sync script copies the frames back as they finish.
+each 25-frame chunk). The alt pass uses its own copy of the scene, with the drivers shifted by one bay. Mac and farm frames differ by about 3
+levels with the jittered fill shadow, so a single pass stays on one device.
 
-## Try it yourself
+## Things to vary
 
-1. **Drop the diagonals** (node editor). In section 2, set the diagonal `PA_HalfArch` call's Kind to 1. You see the
-   bare groins where the two families of courses meet.
-2. **Taller courses** (node editor). In section 3, set the transverse `PA_VaultCells` call's Courses to 22. The two
-   cell families stop matching.
-3. **Round the vault.** `RHO = 1.0`, then rebuild. The whole vault turns Romanesque, while the pointed windows stay
-   Gothic.
-4. **Smaller stones.** `BRICK = 0.4`, then rebuild. The cells turn to brickwork, and you can see why running bond needs
-   the half-stones at the row ends.
-5. **Change the hour.** `SUN_ELEVATION = 50`. The light through the far clerestory falls more steeply, so the sun
-   patches slide down the near wall, from the triforium towards the tribune. Then try `SUN_HEADING = 255`. The sun now
-   comes from the near side, and the patches move to the opposite elevation.
-6. **Longer bays.** `B = 8.0` stretches every bay. The diagonal ribs flatten and the wall ribs get wider. The loop still
-   closes in the `.blend`, but `prepare_color_video.py` has 6.3 written into its drivers, so change it there too before
-   rendering an animation.
-7. **Rebuild from scratch:**
-
-   ```bash
-   /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python build.py
-   # then, for the animation scene:
-   /Applications/Blender.app/Contents/MacOS/Blender -b rouen.blend --python prepare_color_video.py
-   ```
-
-   `--look 1` renders a half-size 48-sample check of frame 1, and `--clay` writes the white model.
-8. **The EEVEE loop:**
-
-   ```bash
-   B=/Applications/Blender.app/Contents/MacOS/Blender
-   $B -b color/rouen_color.blend --python eevee/prepare_eevee.py                # switch engine, bake the probe
-   $B -b eevee/rouen_eevee.blend --python eevee/render_eevee.py                 # main pass → eevee/frames/
-   $B -b eevee/rouen_eevee.blend --python eevee/render_eevee.py -- 271 300 --alt  # alt pass → eevee/frames_alt/
-   uv run --with pillow --with numpy python eevee/crossfade.py            # blend → frames_loop/, loop.mp4
-   uv run --with pillow --with numpy python eevee/seam_check.py           # loop_review.json
-   ```
-
-   Then try `FILL_BOOST = 1.0`, `WINDOW_BOOST = 1.0` and `INDIRECT = 1.0` in `prepare_eevee.py` to see EEVEE's own,
-   much darker, idea of the nave.
+1. **Drop the diagonals.** In section 2, set the diagonal `PA_HalfArch` call's Kind to 1. You see the bare groins where
+   the two families of courses meet.
+2. **Taller courses.** In section 3, set the transverse `PA_VaultCells` call's Courses to 22. The two cell families stop
+   matching.
+3. **Round the vault.** `RHO = 1.0`. The whole vault turns Romanesque, while the pointed windows stay Gothic.
+4. **Smaller stones.** `BRICK = 0.4`. The cells turn to brickwork, and you can see why running bond needs the
+   half-stones at the row ends.
+5. **Change the hour.** A sun elevation of 50 makes the light through the far clerestory fall more steeply, so the sun
+   patches slide down the near wall, from the triforium towards the tribune. A heading of 255 brings the sun from the
+   near side, and the patches move to the opposite elevation.
+6. **Longer bays.** `B = 8.0` stretches every bay. The diagonal ribs flatten and the wall ribs get wider. The camera
+   drivers carry the bay length too, so change it there as well before rendering an animation.
+7. **EEVEE's own light.** Leave the fill, window and indirect boosts at 1.0 to see EEVEE's own, much darker, idea of
+   the nave.
 
 *Made with Blender 5.2 Geometry Nodes for [Nodevember](https://nodevember.com) 2026, Day 6 · Vault.*

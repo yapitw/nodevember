@@ -3,9 +3,8 @@
 My entries for [Nodevember](https://nodevember.com), the November challenge for node-based art. One prompt a day.
 
 Every piece is procedural, built with Blender 5.2 (5.3 from Day 17) Geometry Nodes and shader nodes, with no image textures and no
-hand modelling. Days 1–8 come with the `.blend` file and the Python build script that generates it, so you can read
-exactly how it is made and build it again yourself. From Day 9 on, a day folder holds a node-by-node tutorial and the
-finished renders.
+hand modelling. Each day folder holds a node-by-node tutorial that shows how the piece is made, plus the finished
+renders. The Blender files and build scripts are not published.
 
 ## 2026
 
@@ -193,37 +192,20 @@ finished renders.
 
 ## What is in a day folder
 
-Days 1–8 hold all of these. From Day 9 on, a folder holds `tutorial/`, the renders, the node screenshots and `post.md`.
+A folder holds `tutorial/`, the finished renders, the node screenshots and `post.md`.
 
 | File | |
 |---|---|
-| `build.py` | builds the whole scene: node trees, materials, lights, camera, render settings |
-| `*.blend` | the result of `build.py`; open it to explore the node trees |
 | `loop.mp4` | the render, 1080 × 1080 (`loop_sound.mp4` adds the sound, where there is one) |
 | `_still_*.png` | full-quality stills |
 | `nodes*.png`, `nodes/` | node-tree screenshots |
-| `nodes_layout.json` | node positions and frames, tidied by hand; `build.py` restores them |
-| `post.md` | idea, build log, captions and alt text |
+| `post.md` | idea, captions and alt text |
 | `tutorial/` | a walkthrough of the node tree, where there is one |
 | `sliders/` | a second video: the piece's modifier sliders moved one by one, where there is one |
-| `color/`, `eevee/`, `clay/` | a render copy and its loop per engine, where a piece was rendered more than one way |
-
-## Rebuild a piece
-
-Days 1–8 can be rebuilt. You need Blender 5.2 and, for the video, ffmpeg.
-
-```sh
-cd 2026/day01-origami
-blender -b --factory-startup --python build.py     # writes origami.blend
-../../lib/render_frames.sh origami.blend 30         # PNG frames → loop.mp4
-```
-
-`lib/proc_blender.py` is a small helper library that every build script uses. It is a builder for node graphs, plus
-layout, a seamless loop clock, a studio setup and render helpers. `lib/render_frames.sh` renders a frame sequence and
-retries if Blender crashes, then encodes the MP4.
+| `color/`, `eevee/`, `clay/` | the loop rendered per engine, where a piece was rendered more than one way |
 
 ## License
 
-All rights reserved. This is a private project, shared for learning and study only. You may view, download and run
-the pieces to learn how they are made, but not redistribute them, use them commercially, present them as your own or
+All rights reserved. This is a private project, shared for learning and study only. You may view and download
+the renders and tutorials to learn how the pieces are made, but not redistribute them, use them commercially, present them as your own or
 use them to train models. See [LICENSE](LICENSE).

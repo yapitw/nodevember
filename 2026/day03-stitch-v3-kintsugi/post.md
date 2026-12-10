@@ -16,10 +16,9 @@ Date: 2026-11-03  ·  Folder: 2026/day03-stitch-v3-kintsugi
 - Gold width: hairline → wide from a noise along the seam (0.35–1.25 × r) plus a modest pool (+1.0 × r, exp falloff 0.07, none on the lip) where seams meet. The round bead is then squashed along the surface normal to 10 % of its height (stored centre + normal per curve point, offset = n·(dot(P−c0, n)·(k−1))), so the gold lies flat on the glaze like lacquer and powder; the urushi squeeze-out is round while swelling and flattens to 12 % as it sets. Blender 5.2's Curve to Mesh ignores the curve radius, so thickness goes in through its Scale input.
 - Profile: one cubic NURBS cage (end points tripled) from the lip round the foot ring, so tangent and curvature are continuous; the inner skin is a second NURBS (same cage, turning into the well) pushed in by the wall thickness along its normal and sampled by the same arc length from the lip, so crack walls stay square; the two skins close in a round nose at the lip. Aged glaze, all in the shader: warm/cool mottling, two scales of Voronoi distance-to-edge crazing stained with tea (darker inside and toward the well), a faint tea ring, pinholes, an iron-brown worn lip (rougher coat), and a raw-clay foot ring with grime at the body. The urushi line shows only during glue and set; it shrinks to nothing as the gold arrives.
 - Bugs fixed: Extrude Mesh defaults to Individual (per-face walls); the inner profile sampled by the same factor as the outer one sheared the crack walls (inner skin is now the outer pushed in by the wall thickness, rounding into the well below s = 0.62); a 1-ulp difference in the face→point averaged site changed the White Noise hash, so one vertex per face tumbled differently (snap the site before hashing).
-- Clay pass (Workbench): clay/kintsugi_clay.blend → clay/loop.mp4.
+- Clay pass (Workbench): clay/loop.mp4.
 
 ## Files
-- [x] build.py → kintsugi.blend (framed node layout kept in nodes_layout.json)
 - [x] _still_001.png (gilt, whole) · _still_128.png (lacquer setting): full-quality stills
 - [x] loop.mp4: final Cycles render, 1080², 240 frames, Metal GPU, 84 min
 - [x] nodes: tutorial/images/nodes-0-overview.png (whole tree, 12 labelled frames) + per-section cut-outs
@@ -27,7 +26,6 @@ Date: 2026-11-03  ·  Folder: 2026/day03-stitch-v3-kintsugi
 - [x] tutorial/images/storyboard.jpg: from final frames 1, 16, 36, 62, 75, 128, 175, 215
 
 ## Caption
-(generate with: python3 nodevember.py caption 3 --tools "Blender Geometry Nodes" --constraint "...")
 
 ## Alt text
 -

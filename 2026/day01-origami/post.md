@@ -13,13 +13,12 @@ Date: 2026-11-01  ·  Folder: 2026/day01-origami
 - v1 (v1-miura/): Miura-ori tessellation breathing open and shut. Read as a tech demo, little artistic value, so it was kept and replaced.
 - v2: paper plane. Crease snapping + 0.05 mm layer gap + flat shading removed the sawtooth fold edges.
 - Cycles ignores a stored attribute named 'uv' (reserved); renamed to 'flat'.
-- Metal kernel specialisation crashed mid-render; render_frames.sh (PNG sequence, retries, kernel optimisation OFF) fixed it.
+- Metal kernel specialisation crashed mid-render; rendering a PNG sequence with retries and kernel optimisation OFF fixed it.
 
 ## Files
-- [x] build.py → origami.blend
 - [x] hero still: _still_086.png (dart with arrow) or _still_160.png (lift-off)
 - [x] loop.mp4 (1:1, 240 frames, seamless)
-- [x] nodes.png + nodes_fold.png (framed layout, kept in nodes_layout.json)
+- [x] nodes.png + nodes_fold.png (framed layout)
 - [x] tutorial/README.md: node-by-node walkthrough with screenshots and diagrams
 
 ## Caption

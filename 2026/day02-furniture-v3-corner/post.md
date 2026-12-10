@@ -27,7 +27,7 @@ Date: 2026-11-04  ·  Folder: 2026/day02-furniture-v3-corner
 | set | limewash | cloudy noise plus brush strokes, one sweep from floor to wall (no horizon line). |
 
 ## The day
-- The lighting is functions of the frame, not keyframes. Every light property has a driver whose expression is written in `build.py`. They are Blender "simple expressions", so a plain `Blender -b` render evaluates them without enabling Python auto-run, and frame 301 = frame 1.
+- The lighting is functions of the frame, not keyframes. Every light property has a driver whose expression is a formula of the frame. They are Blender "simple expressions", so a plain `Blender -b` render evaluates them without enabling Python auto-run, and frame 301 = frame 1.
   - Sun: heading `lerp(-15°, 55°, u^1.3)`, elevation `24°·sin(πu)^0.85`, where `u` = sun progress from rise to set. Strength fades at the horizon, and colour temperature follows elevation.
   - Lamp: on at t = 0.565, off at 0.935.
   - Moon: a faint 9000 K sun through the same window.
@@ -45,10 +45,9 @@ Date: 2026-11-04  ·  Folder: 2026/day02-furniture-v3-corner
 - The lights were first keyed on every frame from Python. They are now drivers (functions of the frame). Values match the keyed version to float precision (sun direction within 0.02°), and two re-rendered frames compare at 54–56 dB PSNR, so frames rendered before the switch were kept.
 
 ## Files
-- [x] build.py → corner.blend
 - [x] hero stills: _still_076.png (noon) and _still_211.png (night)
 - [x] loop.mp4 (300 frames, 10 s; seam 300 → 1 checked)
-- [x] nodes.png (the whole PA_Corner_GN tree in frames; layout in nodes_layout.json)
+- [x] nodes.png (the whole PA_Corner_GN tree in frames)
 - [x] tutorial/README.md: a node-by-node walkthrough with diagrams and material close-ups
 
 ## Caption

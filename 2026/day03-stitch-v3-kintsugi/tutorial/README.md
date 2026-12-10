@@ -14,9 +14,8 @@ Everything is one Geometry Nodes tree that starts from a cylinder grid.
 | File | What it is |
 |---|---|
 | [`../loop.mp4`](../loop.mp4) | the render, 1080 × 1080, 240 frames at 30 fps, Cycles |
-| [`../kintsugi.blend`](../kintsugi.blend) | the scene; select **PA_Bowl** and open its Geometry Nodes modifier (**PA_Bowl_GN**) |
-| [`../build.py`](../build.py) | the script that builds the whole file (every node in this tutorial comes from it) |
-| [`../nodes_layout.json`](../nodes_layout.json) | the tidy node layout and frames you see in the screenshots |
+
+The `.blend` file and the build script are not published; this tutorial and the finished renders are.
 
 ---
 
@@ -41,7 +40,7 @@ Everything else is about making that honest:
 
 ### How to read the screenshots
 
-In `kintsugi.blend` the main tree is laid out exactly as in the map below: twelve coloured frames, one per section. The
+The trees are laid out exactly as in the map below: twelve coloured frames, one per section. The
 helper groups `PA_Chawan` and `PA_ShardMotion` and the glaze material are split into frames *a · b · c …* in the same way.
 
 The full tree is big, so each section below also shows a cut-out of just its own nodes.
@@ -49,7 +48,7 @@ The full tree is big, so each section below also shows a cut-out of just its own
 - Wires that come from another section enter through a **Group Input** on the left. It is named after what it carries
   (for example `Phase`, `gold width` or `site per point (walls inherit it)`).
 - Wires that leave the section exit through a **Group Output** on the right.
-- Node titles such as `break into shards` or `gold lies flat` are the labels you will find in the `.blend` file.
+- Node titles such as `break into shards` or `gold lies flat` are the labels shown in the node pictures.
 - Small "plumbing" nodes are collapsed to one line: **Named Attribute** nodes show only the attribute name in quotes
   (`"us"`, `"shard"`, `"lock"`), and **Position**, **Separate XYZ**, **Index**, **Spline Parameter** and similar are
   folded shut.
@@ -203,7 +202,7 @@ profile, and every shard gets clean crack walls for free.
 
 Real repaired bowls often miss a small piece. The gap is filled with lacquer and gold (*makienaoshi*, 蒔絵直し).
 
-- **`chip centre (u, s)`** is one point on the rim. `build.py` places it after a first evaluation: on the lip, where a gold
+- **`chip centre (u, s)`** is one point on the rim. A script places it after a first evaluation: on the lip, where a gold
   seam meets it, on the side that faces the camera at frame 1.
 - The distance from that centre is measured in (u, s), with u wrapped around (Fraction, ± 0.5) and scaled so the chip is
   round on the bowl.
@@ -571,20 +570,12 @@ long highlight bands into the glaze. 85 mm lens from 60° above. Cycles, 96 samp
 
 ## Try it yourself
 
-1. Open `kintsugi.blend`, select **PA_Bowl** and scrub the timeline. Frames 13–25 (the break), 70–80 (the first squeeze-out)
-   and 150–225 (gold) are the best moments to watch the tree.
-2. Change the seed vector (17.3, 3.1, 9.7) to anything else, in **both** places it appears: the last **Add** in
+1. Change the seed vector (17.3, 3.1, 9.7) to anything else, in **both** places it appears: the last **Add** in
    **`PA_FractureSpace`** and the first **Subtract** in **`PA_SiteInfo`**. You get a completely different break, with
-   matching gold seams. (The lost chip stays where it was; `build.py` moves it to a seam when you rebuild.)
-3. In section 10, find the **Subtract** (0.1 − 1) that feeds **`gold lies flat: lacquer + powder, nearly flush`** and
+   matching gold seams. (The lost chip stays where it was.)
+2. In section 10, find the **Subtract** (0.1 − 1) that feeds **`gold lies flat: lacquer + powder, nearly flush`** and
    change 0.1 to 1. The gold becomes round wire, the look we dropped.
-4. In section 3, set **Active** on `PA_SnapToCrack` to 0. The crack edges turn into grid staircases.
-5. In `PA_SiteInfo`, change the power 1.7 in **`first ones spaced widest`** to 1. The shards come home at an even pace.
-6. Rebuild everything from scratch:
-   `Blender -b --factory-startup --python build.py` (add `-- --preview 1,60,120,180` for quick low-sample stills, or
-   `-- --clay` for a white clay-model copy to check the motion). In `build.py`, `SEEDV` and `KV` set the break, `OUTER`
-   and `BODY` the bowl, the *timeline* constants the choreography, and `GOLD` and `GOLD_K` the gold. The tidy layout
-   and frames come back from `nodes_layout.json`. Nodes you add that are not in that file keep the plain automatic
-   layout.
+3. In section 3, set **Active** on `PA_SnapToCrack` to 0. The crack edges turn into grid staircases.
+4. In `PA_SiteInfo`, change the power 1.7 in **`first ones spaced widest`** to 1. The shards come home at an even pace.
 
 *Made with Blender 5.2 Geometry Nodes for [Nodevember](https://nodevember.com) 2026, Day 3 · Stitch.*

@@ -14,7 +14,7 @@ Date: 2026-11-04  ·  Folder: 2026/day04-brass-v2-chladni
 - Output: loop, 8 s, 30 fps, 1:1 1080², Cycles. Final frames rendered on the LAN GPU farm (NUC12, RTX 4060, OptiX).
 
 ## Build log
-- Picked the modes from numpy contact sheets first (scratch only; no data goes into the .blend).
+- Picked the modes from numpy contact sheets first (scratch only; no data goes into the scene).
 - v-a: odd-odd modes with a bow on the edge. Dropped: every odd-odd mode has the "+" cross through the centre,
   which centre-driven plates don't show.
 - v-b: even-even modes (centre = antinode, the driven point) and no bow; the plate itself ripples with the tone.
@@ -30,12 +30,11 @@ Date: 2026-11-04  ·  Folder: 2026/day04-brass-v2-chladni
   plus the sand jumping.
 
 ## Files
-- [x] chladni.blend (+ build.py, which builds it: `Blender -b --factory-startup --python build.py`)
 - [x] render.png (hero still = frame 100)
 - [x] loop.mp4 (8 s, 30 fps, 1080², Cycles 128 spp, rendered on NUC12 / RTX 4060 OptiX via Flamenco)
 - [x] nodes.png (PA_Sand_GN) + nodes_nodal.png (PA_ToNodalLines, the Newton projection)
 - [x] clay/loop.mp4 (Workbench motion check)
-- [x] tutorial/README.md (node-by-node walkthrough, images in tutorial/images) + nodes_layout.json
+- [x] tutorial/README.md (node-by-node walkthrough, images in tutorial/images)
 
 ## Caption
 Nodevember 2026 · Day 04: Brass | Chladni
@@ -47,7 +46,7 @@ Rules: 100% Geometry Nodes, no keyframes, no image textures
 Made with Blender Geometry Nodes.
 
 #nodevember #nodevember2026 #GeometryNodes #b3d
-(Bluesky/X: drop the description line; per-platform handles from `nodevember.py caption 4 ...`)
+(Bluesky/X: drop the description line)
 
 ## Alt text
 - A square brass plate on a thin shaft in a black void, seen low and close. White sand on it forms curving

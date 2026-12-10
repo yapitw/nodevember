@@ -17,9 +17,9 @@ the loop's **Phase**.
 |---|---|
 | [`../loop_sound.mp4`](../loop_sound.mp4) | the render with its tune, 1080 × 1080, 360 frames at 30 fps, 48 kHz stereo |
 | [`../loop.mp4`](../loop.mp4) | the same render without sound |
-| [`../musicbox.blend`](../musicbox.blend) | the scene. Select **PA_MusicBox** and open its Geometry Nodes modifier. The cloche is **PA_Dome**. |
-| [`../musicbox.wav`](../musicbox.wav) | the tune: 12 s, made by `build.py -- --sound` from the same score as the pins |
-| [`../build.py`](../build.py) | the script that builds the whole file. Every node in this tutorial comes from it. |
+| [`../musicbox.wav`](../musicbox.wav) | the tune: 12 s, generated from the same score as the pins |
+
+The `.blend` files and the build scripts are not published; this tutorial and the finished renders are.
 
 ---
 
@@ -39,7 +39,7 @@ Everything else is bookkeeping around that idea:
 
 ### How to read the screenshots
 
-In `musicbox.blend` every group is laid out the same way as the pictures below, with one coloured frame per section. The
+Every group is laid out the same way as the pictures below, with one coloured frame per section. The
 main tree is small and calls four groups: `PA_MB_Stage`, `PA_MB_Drum`, `PA_MB_Movement` and, inside the stage,
 `PA_MB_Tree`. Each group is split into sections *a · b · c …*.
 
@@ -49,7 +49,7 @@ The groups are big, so each section below also shows a cut-out of just its own n
   carries, for example `Season`, `Phase`, `cell` or `leaf anchors`.
 - Wires that leave the section exit through a **Group Output** on the right. `Brass parts` means "geometry that has just
   had the brass material set".
-- Node titles in `code` style, such as `cylinder: one turn per loop`, are the labels you will find in the `.blend` file.
+- Node titles in `code` style, such as `cylinder: one turn per loop`, are the labels shown in the node pictures.
 
 Lengths are in Blender units. The drum is 2.07 units across, so 0.01 is about half a percent of the box.
 Click any screenshot to see it at full size.
@@ -104,8 +104,8 @@ snow depth = 1 − ease(u, 0.15, 0.5) + ease(u, 3.25, 3.7)
 At u = 0 it is 1 − 0 + 0 = 1. At u = 4 it is 1 − 1 + 1 = 1. In between it falls to 0 and climbs back. The same shape
 drives the snowfall and the snow on the branches.
 
-> **Try it:** in `PA_MB_Stage`, find `snow depth: melts in spring, falls late in autumn` and change the second Map Range's
-> From Min / From Max from 3.25 / 3.7 to 2.5 / 3.0. Snow now covers the mound while the last leaves are still falling.
+> **What if:** the second Map Range in `snow depth: melts in spring, falls late in autumn` ran from 2.5 / 3.0 instead of
+> 3.25 / 3.7 (From Min / From Max)? Snow would cover the mound while the last leaves are still falling.
 
 ---
 
@@ -197,7 +197,7 @@ snow, enamel leaves, pearl blossom and fruit. See [Inside `PA_MB_Tree`](#inside-
 The envelope `snowfall = 1 − ease(0, 0.25) + ease(3.05, 3.3)` is the "leaves and comes back" shape again. Flakes don't
 pile up anywhere. The mound's snow cover (section b) does that job.
 
-> **Try it:** change the `10.0` in `fract(r3 + 10 × Phase)` to 4. The snow falls slowly, like large wet flakes. It has to
+> **What if:** the `10.0` in `fract(r3 + 10 × Phase)` were 4? The snow would fall slowly, like large wet flakes. It has to
 > stay a whole number, or the flakes jump at the loop seam.
 
 ---
@@ -301,7 +301,7 @@ Two details make it look machined:
   (|n_z| < 0.5). The flat front and back stay flat. Without this, smooth shading bends the light across the whole face
   and one side of the key looks domed.
 
-> **Try it:** in the bow's polar curve, change the power 2.6 to 1.0. The wings become fat and heart-shaped.
+> **What if:** the power in the bow's polar curve were 1.0 instead of 2.6? The wings would become fat and heart-shaped.
 
 ---
 
@@ -313,7 +313,7 @@ The movement follows the layout of a Swiss cylinder movement: a die-cast zamak b
 barrel at the back left, the pinned brass cylinder at the back right with its great wheel, a gear train ending in a
 spinning air brake at the front left, and the steel comb screwed down in front of the cylinder.
 
-![The movement with the wall, stage and dome hidden (build.py -- --bare)](images/movement-bare.png)
+![The movement with the wall, stage and dome hidden](images/movement-bare.png)
 
 ### a · Bedplate, frame and barrel
 
@@ -416,8 +416,8 @@ into a tube of radius 0.0045.
 All the parts were collected in four lists while the sections ran: zamak, brass, steel and comb steel. One **Join** and one
 **Set Material** per list, then one final Join.
 
-> **Try it:** in `pin angle: plucks at its beat`, change one entry. That pin now plucks its tooth at a different moment,
-> and you can see it happen. The sound file will not follow until you change the same note in `SCORE` and run `--sound`.
+> **What if:** one entry in `pin angle: plucks at its beat` changed? That pin would pluck its tooth at a different moment,
+> and you would see it happen. The sound has to follow by changing the same note in the score it is generated from.
 
 ---
 
@@ -516,12 +516,12 @@ Each anchor also keeps the curve's **Tangent**, stored as `tan`: the direction t
 
 ![Section f: five leaves per anchor, turned to leave their twig sideways, grow, turn, fall and fade under the snow](images/nodes-tree-6-leaves.png)
 
-Each anchor is duplicated 5 times, each copy moved by up to 0.03 × `TREE_S` (less than a leaf's own length), so there
+Each anchor is duplicated 5 times, each copy moved by up to 0.03 × the tree scale (less than a leaf's own length), so there
 are 2640 leaves and every one still touches its twig. Each leaf has a random number r that shifts its windows:
 
 | Window | Season time | What happens |
 |---|---|---|
-| `leaves unfold` | 0.9 + 0.2r → 1.25 + 0.2r | scale 0 → 0.084 × `TREE_S` |
+| `leaves unfold` | 0.9 + 0.2r → 1.25 + 0.2r | scale 0 → 0.084 × the tree scale |
 | `leaves turn` | 2.05 + 0.3r → 2.4 + 0.3r | stored as `turn`: the material goes green → amber or red |
 | `leaf fall` | starts 2.5 + 0.55r, lasts 0.38 | drops to the mound |
 | `under the snow` | 3.45 → 3.75 | scale → 0 while the snow covers it |
@@ -559,7 +559,7 @@ long as needed. While it falls, its turn from the twig mixes back to flat, so it
 
 ![Section g: two blossoms per anchor, facing up and out from their twig, open, fall and wither in the grass](images/nodes-tree-7-blossom.png)
 
-Two per anchor (1056), moved by up to 0.025 × `TREE_S`. Each one faces `normalize(0.2·tan + 0.6·side·across + 0.8·Z ±
+Two per anchor (1056), moved by up to 0.025 × the tree scale. Each one faces `normalize(0.2·tan + 0.6·side·across + 0.8·Z ±
 0.3)`, so it opens upward and out to its side of the twig. Its face (+Z) is turned there by a yaw and a tilt of
 −acos(d.z). `blossom opens` at 0.3 + 0.2r → 0.55 + 0.2r, `blossom falls` from 0.75 + 0.35r over 0.32, then
 `withers in the grass`. The flower is a five-petal curve, filled, subdivided, cupped up by 0.35·d², with a small sphere
@@ -570,11 +570,11 @@ heart.
 ![Section h: three fruits per branch from a PA_MB_Limb node, set, ripen and drop](images/nodes-tree-8-fruit.png)
 
 Three per branch (24), at f = 0.45, 0.65 and 0.85 of the branch (its own `PA_MB_Limb`, so they follow the crooks),
-hanging 0.058 × `TREE_S` under it. `fruit sets` at 1.45 + 0.2r → 1.95 + 0.2r, ripens (stored `ripe`, green → red) by
+hanging 0.058 × the tree scale under it. `fruit sets` at 1.45 + 0.2r → 1.95 + 0.2r, ripens (stored `ripe`, green → red) by
 2.35 + 0.2r, and `fruit drops` from 2.45 + 0.6r in only 0.1 units (9 frames): fruit falls fast, leaves drift. The apple
 is a squashed sphere and a six-sided stalk.
 
-> **Try it:** in section b, change 3/8 of a turn to 1/2. The branches stack in two flat rows, like an espalier.
+> **What if:** section b used 1/2 of a turn instead of 3/8? The branches would stack in two flat rows, like an espalier.
 
 ---
 
@@ -628,8 +628,8 @@ the formula everywhere. That matters for twigs: their base is the formula, not t
 Two periods (2 and 3) with random signs give corners at irregular intervals and of irregular sizes. One wave alone
 would zigzag like a spring.
 
-> **Try it:** in section b of `PA_MB_Tree`, set the `PA_MB_Limb` node's Sideways to 0.2 and Up to 0.15. The branches
-> become wild and wind-bent. Set both to 0 for the smooth, swept branches of a topiary tree.
+> **What if:** the `PA_MB_Limb` node's Sideways were 0.2 and Up 0.15? The branches
+> would become wild and wind-bent. With both at 0 you get the smooth, swept branches of a topiary tree.
 
 ---
 
@@ -704,7 +704,7 @@ Camera: 85 mm, 7.9 units away, 15° above, f/8. View transform AgX Medium High C
 
 ## Appendix E · the sound
 
-The sound comes from the same `SCORE` list as the pins. `build.py -- --sound` writes `musicbox.wav` with numpy:
+The sound comes from the same score as the pins. A script writes `musicbox.wav` with numpy:
 
 - **Each pluck rings like a cantilevered steel tooth.** The fundamental is the note's frequency. Two overtones sit at
   6.267 and 17.55 times it, the first bending modes of a clamped bar, and they die much faster than the fundamental.
@@ -719,29 +719,26 @@ The sound comes from the same `SCORE` list as the pins. `build.py -- --sound` wr
 
 ## How it was rendered
 
-1. **Clay first.** `build.py -- --clay` saves `clay/musicbox_clay.blend`, a white Workbench copy without the glass. It
-   renders the whole loop in minutes. The motion was approved on that before any Cycles frame.
+1. **Clay first.** A white Workbench copy without the glass renders the whole loop in minutes. The motion was approved
+   on that before any Cycles frame.
 2. **Cycles, split over two machines.** 1080², 128 samples (adaptive threshold 0.02), 12 bounces, because light passes
    the glass, the enamel and the glass again. Frames 1–160 were rendered on a Mac (Metal, about 19 s a frame). Frames
-   161–360 were rendered over the LAN on a PC with an RTX 4060 (OptiX) through [Flamenco](https://flamenco.blender.org),
+   161–360 were rendered over the local network on a PC with an RTX 4060 (OptiX) through [Flamenco](https://flamenco.blender.org),
    at about 15 s a frame.
 3. **ffmpeg** joins the PNG frames into `loop.mp4` (H.264, crf 16) and adds `musicbox.wav` for `loop_sound.mp4`.
 
 ---
 
-## Try it yourself
+## Things to vary
 
-1. Open `musicbox.blend`, select **PA_MusicBox** and scrub the timeline. Watch the comb in the movement while the stage
-   turns: each tooth dips just before the note you hear.
-2. In the main tree, change the Multiply after the loop clock from 4 to 8. The whole year now plays in the first half-turn
-   and the second half is one long winter, so the emblems no longer match the index. The loop still has no seam: every
-   window ends before u = 4, and after that everything is in its winter state.
-3. Open `PA_MB_Drum` and change `inset (cloison width)` from 0.86 to 0.7. The brass lattice gets heavy and the enamel
-   panes become small windows.
-4. In `PA_MB_Drum` section b, change the Poisson **Distance Min** of `cell seeds` from 0.05 to 0.1. The cells get larger
+1. Change the Multiply after the loop clock from 4 to 8. The whole year plays in the first half-turn and the second half
+   is one long winter, so the emblems no longer match the index. The loop still has no seam: every window ends before
+   u = 4, and after that everything is in its winter state.
+2. In `PA_MB_Drum`, change `inset (cloison width)` from 0.86 to 0.7. The brass lattice gets heavy and the enamel panes
+   become small windows.
+3. In `PA_MB_Drum` section b, change the Poisson **Distance Min** of `cell seeds` from 0.05 to 0.1. The cells get larger
    and more even, like a honeycomb.
-5. Write your own tune: edit `SCORE` in `build.py` (beat, note), up to 16 beats, notes from A3 to C7. Then rebuild:
-   `Blender -b --factory-startup --python build.py -- --sound`. The pins move, and `musicbox.wav` plays the new tune.
-   `--bare` hides the wall, stage and dome so you can watch the movement.
+4. Write your own tune: the score is a list of up to 16 beats with notes from A3 to C7. The pins move with it, and the
+   sound is generated from the same list.
 
 *Made with Blender 5.2 Geometry Nodes for [Nodevember](https://nodevember.com) 2026, Day 5 · Clockwork.*

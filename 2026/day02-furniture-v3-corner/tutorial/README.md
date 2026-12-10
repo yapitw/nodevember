@@ -15,9 +15,8 @@ is shader nodes, and every light is a driver: a small formula of the frame numbe
 | File | What it is |
 |---|---|
 | [`../loop.mp4`](../loop.mp4) | the render, 1080 × 1080, 300 frames at 30 fps, Cycles 96 samples |
-| [`../corner.blend`](../corner.blend) | the scene. Select **PA_Corner** and open its Geometry Nodes modifier, or scrub the timeline |
-| [`../build.py`](../build.py) | the script that builds the whole file. Every node in this tutorial comes from it |
-| [`../nodes_layout.json`](../nodes_layout.json) | the tidy node layout with frames, which `build.py` restores |
+
+The `.blend` file and the build script are not published; this tutorial and the finished renders are.
 
 ---
 
@@ -40,9 +39,9 @@ That splits the work into three parts:
 
 ### How to read the screenshots
 
-In `corner.blend` the main tree is laid out exactly as in the map below, with one coloured frame per section. The
+The main tree is laid out exactly as in the map below, with one coloured frame per section. The
 screenshots of each section are crops of that same tree, so a few long wires cross them on their way to other sections.
-Node titles such as `stuffing` or `rows of Vs` are the labels you will find in the file. Click any screenshot to see it
+Node titles such as `stuffing` or `rows of Vs` are the labels shown in the node pictures. Click any screenshot to see it
 at full size.
 
 ---
@@ -121,7 +120,7 @@ The fringe is a separate **Curves object**, `PA_Fringe`:
 - **Set Curve Radius** 1.1 mm gives the threads their thickness.
 
 > **Why a Curves object?** Cycles does not render Geometry Nodes curves that come out of a *mesh* object's modifier. It
-> renders them from a **Curves** (hair) object. `build.py` creates one with `bpy.data.hair_curves.new()` and puts the
+> renders them from a **Curves** (hair) object. The build creates one with `bpy.data.hair_curves.new()` and puts the
 > node tree on it.
 
 ![Close-up: the fringe and the rust band at the end of the rug](images/close-fringe.jpg)
@@ -236,7 +235,7 @@ Then the chair gets the bouclé material. The legs and the pillow join it, and *
 
 ![Lathes: the spool table and the floor vase, from profile points to a filleted outline](images/lathe.png)
 
-A lathe turns a 2D outline around an axis. `build.py` writes each outline as a list of `(r, z, corner radius)`, from
+A lathe turns a 2D outline around an axis. The build writes each outline as a list of `(r, z, corner radius)`, from
 the axis out and back to the axis. The table is:
 
 ```python
@@ -272,7 +271,7 @@ centred on a vertical axis a little off the middle of the table, the way a real 
 
 - **`travertine ball`** (UV Sphere, radius 8.5 cm). **`flat underneath`** sets z = max(z, −0.078) + 0.078, which
   slices the bottom flat and stands the ball on the table. It stores `stone_co` for the shader.
-- The **brass** stem (Cylinder, radius 6 mm) and socket (radius 1.7 cm) use the brass preset from `proc_blender`.
+- The **brass** stem (Cylinder, radius 6 mm) and socket (radius 1.7 cm) use the brass preset.
 - **The pleated shade** is one more sweep:
   - **`40 pleats`** (Curve Circle, 80 points). **`in, out, in, out`** multiplies each point's radius by
     0.955 + 0.09 · (index mod 2), so every other point sticks out and the ring becomes a zigzag.
@@ -314,7 +313,7 @@ The pampas is a Curves object too: about 13 000 fibres on nine stems.
 
 ![Nine Bézier Segments, Join, Store sid and fac, stem radius](images/nodes-7-pampas-1.png)
 
-Each stem is a **Bézier Segment** computed in `build.py` from a lean angle, a direction and a length. It starts 8 cm
+Each stem is a **Bézier Segment** computed by the build from a lean angle, a direction and a length. It starts 8 cm
 down inside the vase. The first handle points almost straight up and the second one bends back toward the vase, so each
 stem rises, then arcs over. Two **Store Named Attribute** nodes save `sid` (which stem, from **Curve of Point**) and
 `fac` (how far along the stem, from **Spline Parameter**). Every fibre will carry these values with it. The stems
@@ -510,7 +509,7 @@ Under raking light the strokes and the grit come out, as in the close-up in sect
 ![Every driver's output over the 300 frames: sky colour, sun colour, sun elevation, light strengths, camera](images/day.png)
 
 None of the lights are keyframed. Each animated property has a **driver** whose expression is a formula of `frame`.
-Open the **Drivers** editor in `corner.blend` to see them, or scrub the timeline and watch the values change.
+Open the **Drivers** editor in your own build to see them, or scrub the timeline and watch the values change.
 
 The formulas use three values:
 
@@ -537,7 +536,7 @@ full. With those values, the drivers are:
 
 **Simple expressions.** Every expression uses only what Blender calls a *simple expression*: arithmetic, `fmod`,
 `pow`, `sin`, `smoothstep`, `lerp`, `clamp`, `min`/`max`, `radians` and constants. Blender evaluates these without
-Python, so `Blender -b corner.blend -a` renders them with Python auto-run switched off. `build.py` checks
+Python, so a background render (`Blender -b -a`) evaluates them with Python auto-run switched off. The build checks
 `driver.is_simple_expression` on every driver. Two traps: `**` is *not* allowed (use `pow`), and an expression may be
 at most 256 characters long.
 
@@ -582,15 +581,12 @@ is identical to frame 1, so the video can loop forever. In the render, the step 
 
 ## Try it yourself
 
-1. Open `corner.blend` and scrub the timeline. Everything updates live, because the light is all drivers.
+1. In your own build, scrub the timeline. Everything updates live, because the light is all drivers.
 2. In the Drivers editor, change the lamp's `0.565` to `0.45` and the lamp comes on before sunset.
 3. In the world tree, change the night keys' colour (the `0.60 → 0.70` and `0.84 → 0.90` Mix nodes) to a teal and
    watch the night change.
 4. In `PA_Boucle`, set **Depth** to 0.006 for a shaggy chair, or **Scale** to 60 for big loops.
 5. In `3c · Knit pillow`, change the `9` in `fract(u · 9)` to 14 for a finer knit.
-6. Rebuild everything from scratch with `Blender -b --factory-startup --python build.py`. In `build.py`, the constants
-   at the top place every object. `T_RISE` / `T_SET`, `AZ0` / `AZ1` and `EL_MAX` shape the day, and `SKY` holds the
-   sky keys. The tidy layout comes back from `nodes_layout.json`. Nodes you add that are not in that file keep the
-   plain automatic layout.
+
 
 *Made with Blender 5.2 Geometry Nodes for [Nodevember](https://nodevember.com) 2026, Day 2 · Furniture.*

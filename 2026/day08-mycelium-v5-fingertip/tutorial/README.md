@@ -25,11 +25,8 @@ link on the far trunks, and the camera.
 | [`../loop.mp4`](../loop.mp4) | the render: 1080 × 1080, 360 frames at 24 fps, Cycles 128 samples, vignette and grain added in ffmpeg |
 | [`../render.png`](../render.png) | frame 360, the close-up |
 | [`../render-wide.png`](../render-wide.png) | frame 360 from a lower version of the opening camera: the whole hand with its mushroom |
-| [`../piece.blend`](../piece.blend) | the scene. Each object (**PA_Hand**, **PA_Mycelium**, **PA_Mushroom**, **PA_Moss**, **PA_Ground**, **PA_Forest**, **PA_Trunks**, **PA_Canopy**) has one Geometry Nodes modifier |
-| [`../build.py`](../build.py) | the script that builds the whole file; every node in this tutorial comes from it |
-| [`../save_final.py`](../save_final.py) | builds the file with the final render settings |
-| [`../still_wide.py`](../still_wide.py) | renders `render-wide.png` from `piece.blend` |
-| [`src/`](src/) | the scripts behind the figures in this tutorial |
+
+The `.blend` file and the build scripts are not published; this tutorial and the finished renders are.
 
 Units: **1 unit = 1 cm.** The hand is 1.4 × life size, and its raised fingertip stands 20.9 cm above the soil. The
 stem grows to 5.7 cm, and the open cap is about 4.4 cm across. The finest hyphae are about a tenth of a millimetre
@@ -56,16 +53,16 @@ Everything else in the piece reads that surface:
 
 ### How to read the screenshots
 
-The larger trees in `piece.blend` are laid out in coloured frames, one per step, in the order the data flows. The
+The larger trees are laid out in coloured frames, one per step, in the order the data flows. The
 frames in the object trees are numbered (`1 · Fingers`, `2 · Palm and wrist`, …). The frames in the helper groups are
 lettered (`a · Three bones, three curls`, …).
 
 - Below each heading there is a **cut-out** of just that frame's nodes. Wires coming from another frame enter through
   a **Group Input** on the left, named after what they carry, such as `the whole skeleton` or `behind the front`.
   Wires that leave go to a **Group Output** on the right.
-- Node titles such as `reach(T)`, `oval section` or `box: < 0 inside the nail` are the labels in the `.blend`. Every
+- Node titles such as `reach(T)`, `oval section` or `box: < 0 inside the nail` are the labels shown in the node pictures. Every
   **Store Named Attribute** and **Named Attribute** node is titled with its attribute name (`d`, `cav`, `hz`, …).
-- Small helpers that `build.py` uses everywhere turn into a few nodes each. A smoothstep is six Math nodes (clamp,
+- Small helpers that the build uses everywhere turn into a few nodes each. A smoothstep is six Math nodes (clamp,
   then t²(3 − 2t)), a mix is three, a random number is a **Random Value** node fed an index, and a noise is a **Noise
   Texture**. The parts of the hand that repeat (a bone, a knuckle, a capsule of spheres, a nail) are node groups, so
   each appears once.
@@ -91,7 +88,7 @@ Click any screenshot to see it at full size.
 
 Node counts leave out frames and group inputs and outputs. The moss (`PA_Moss_GN` · 188) and the forest floor
 (`PA_Ground_GN` · 231, `PA_GroundZ` · 18) are the v4 ones with two changes: they leave out the hand's footprint (an
-ellipse in the hand's own frame, `footprint` in `build.py`), and the moss now covers the whole floor in about 10 500
+ellipse in the hand's own frame, a `footprint` value in the build), and the moss now covers the whole floor in about 10 500
 low, creeping fronds.
 
 ![Timeline in frames: Colony 7–121; Cords 91–150; Knot swells 121–150 and settles to 0.7 by 180; Pin 139–168; Stem 159–252; Cap 165–264; Open 210–276; Sway rises 162–198 and falls to 0.25 by 291; 500 spores from 264 to 300 and 380 more until 336; the camera moves wide → finger 100–219 and in to the close-up 222–294, then creeps 1.2 cm; the aperture goes f/11 → f/5 → f/16; frames 300–360 shaded as the hold](images/timeline.png)
@@ -145,7 +142,7 @@ sections 5–6 weather it and measure it.
 
 Five **PA_Finger** nodes ([section 3](#3--finger)), one per finger. Each gets the position of its knuckle, two
 directions (`Up`, along the straight finger, and `Fwd`, towards the palm), three bone lengths, three curls and two
-radii. All the numbers are in `FINGERS` in `build.py`:
+radii. All the numbers are in a `FINGERS` table in the build:
 
 | finger | knuckle | bone lengths | curls (rad) | radius at knuckle → tip |
 |---|---|---|---|---|
@@ -161,7 +158,7 @@ straight.
 
 ### Trick · pose the thumb by its joints
 
-The thumb is hard to pose by angles, because it leaves the hand at a slant. So `build.py` gives it as four points in
+The thumb is hard to pose by angles, because it leaves the hand at a slant. So the build gives it as four points in
 space: wrist, knuckle, middle joint and tip (`THUMB`), with the last bone lying across the curled middle finger.
 `fit_chain` turns them into what **PA_Finger** expects. `Up` is the first bone's direction, `Fwd` lies in the plane of
 the bones, and the lengths and curls are measured from the points. The numbers in the last row of the table come from
@@ -255,7 +252,7 @@ Everything here is a displacement along the normal, in scene centimetres:
 
 ![PA_Nail, b · Plate and groove: on the back only (smoothstep of w / R), a Gaussian groove along the outline, a plate inside; offset = on_back × (0.02 plate − 0.035 groove)](images/nodes-nail-2-plate-and-groove.png)
 
-A nail is a rectangle on the back of the last bone. `build.py` gives the group the last joint, the bone's direction,
+A nail is a rectangle on the back of the last bone. The build gives the group the last joint, the bone's direction,
 its sideways and backwards directions (all from the Python twin of the finger, `chain_py`) and the tip radius `R`.
 
 - **a · Outline.** `u: along the bone, 0 at the last joint`, `v: across` and `w: towards the back` are three dot
@@ -279,10 +276,10 @@ Two numbers that the mycelium and the material read later:
   it lies inside, so `cav` is negative.
 - `hz` = z − the soil height under the vertex (**PA_GroundZ**, the same group the moss uses).
 
-> **Try it:** in the .blend, select the `index: pointing up` node and set `C2` to 0.8. The finger bends at its middle
+> **Try it:** in your own build, select the `index: pointing up` node and set `C2` to 0.8. The finger bends at its middle
 > joint, towards the camera. But the mushroom now floats where the tip used to be, and the nail is left behind too.
 > The mushroom, the cords' target, the camera and the nail read numbers that Python works out when the file is built
-> (`FINGERTIP`, `chain_py`). Make the same change in `FINGERS` in `build.py` and rebuild, and they all follow the
+> (`FINGERTIP`, `chain_py`). Make the same change in the `FINGERS` table and rebuild your scene, and they all follow the
 > finger.
 
 ---
@@ -669,7 +666,7 @@ bpy.data.objects['PA_Sun'].light_linking.receiver_collection = skip
 In the UI, that is **PA_Sun** → Object Properties → Shading → Light Linking → Receivers, with **PA_Trunks** set to
 Exclude. The trunks are their own object for this reason. In v4 they were part of the forest.
 
-> **Try it:** set `SUN_DIR` back to the first render's (0.86, −0.22, −0.46), rebuild, clear **PA_Sun**'s Light Linking
+> **Try it:** set `SUN_DIR` back to the first render's (0.86, −0.22, −0.46), rebuild your scene, clear **PA_Sun**'s Light Linking
 > receivers and render frame 1. The trunks at the top turn pale and the forest behind the hand looks like a ruin of
 > stone pillars.
 
@@ -677,7 +674,7 @@ Exclude. The trunks are their own object for this reason. In v4 they were part o
 
 ## 8 · Camera
 
-The camera is the only thing with keyframes. A Python loop in `build.py` (`rig`) writes one key per frame for the
+The camera is the only thing with keyframes. A Python loop (`rig`) writes one key per frame for the
 camera, its target, the focus distance and the f-stop, from three set-ups:
 
 | set-up | camera → target | distance | f-stop | what it shows |
@@ -697,7 +694,7 @@ is 100 mm. Focus is always on the target. Blender works out the aperture as if 1
 scene every f-stop is 100 times smaller: 0.11 behaves like f/11 on a real lens at real scale. The close-up stops down
 to f/16 so that the whole cap and the top of the finger are sharp together.
 
-> **Try it:** in `build.py`, change the close-up distance in `CAM2` (`* 26.0`) to 18 and rebuild. The frame is then
+> **Try it:** in your own build, change the close-up distance in `CAM2` (`* 26.0`) to 18 and rebuild. The frame is then
 > 6.5 cm wide instead of 9.4. The cap nearly touches the top edge, and only the very tip of the finger is left at the
 > bottom, so the last shot barely shows where the mushroom stands.
 
@@ -709,7 +706,7 @@ to f/16 so that the whole cap and the top of the finger are sharp together.
   exposure +0.4, persistent data (the moss, the ground and the hand stay in memory between frames).
 - All 360 frames were rendered on one machine, a LAN render farm node (RTX 4060, OptiX, through Flamenco): 71 minutes,
   about 12 seconds a frame. Most of a frame's time goes on re-evaluating the mycelium and the mushroom, not on
-  sampling. An earlier render ran on an Apple M4 Pro (Metal) with `render_frames.sh` (in `lib/`) in 99 minutes. With
+  sampling. An earlier render ran on an Apple M4 Pro (Metal) in 99 minutes. With
   about 20 million moss curve points, OptiX and Metal render the out-of-focus hair a little differently, so a shot is
   never split between the two: when only the last 240 frames changed, all 360 were rendered again on one device.
 - A bloom in the compositor (`pb.post(bloom=0.5)`: a **Glare** node, Bloom, threshold 0.8) lets the backlit edges
@@ -718,17 +715,11 @@ to f/16 so that the whole cap and the top of the finger are sharp together.
   grain node.
 - `loop.mp4` was encoded from the frames with libx264 at CRF 16 (`-preset slow`, yuv420p), and `render.png` is
   frame 360 with the same vignette and a still grain (`allf=u`).
-- `render-wide.png` is frame 360 rendered from a lower version of the opening camera by `still_wide.py`.
-
-The figures in this tutorial come from the scripts in [`src/`](src/). `hand_stages.py` re-wires the end of
-**PA_Hand_GN** for the four Workbench stages. `cost_fields.py` paints `d` and `dt` on the lattice in EEVEE.
-`sun_link.py` renders frame 1 with and without the link, from the first render's `.blend` (side sun).
-`finger_chain.py` is the side view of **PA_Finger**, drawn with the same arithmetic. `crops.sh` cuts the inputs for
-`figs.json`, including frame 133 of the three lighting renders for the sun-direction figure.
+- `render-wide.png` is frame 360 rendered from a lower version of the opening camera.
 
 ## Try it yourself
 
-1. **Turn the hand.** In `build.py`, change `HROT` from −7° to 20°. The hand turns 27° on its base, and everything
+1. **Turn the hand.** In your own build, change `HROT` from −7° to 20°. The hand turns 27° on its base, and everything
    that hangs off it follows: `FINGERTIP` (so the mushroom, the cords' target and both closer cameras), the nails, and
    the footprint the moss and litter leave out. The opening camera stays where it was, so the first shot sees the
    hand from further round on its little-finger side.
@@ -742,9 +733,7 @@ The figures in this tutorial come from the scripts in [`src/`](src/). `hand_stag
 5. **Seeds of the colony.** In `where the colony leaves the soil`, change the noise scale 0.12 to 0.5. The patches
    become many small ones, and the colony climbs from all round the base at once.
 6. **Move the sun.** Set `SUN_DIR` to (0.86, 0.22, −0.40) or (0.86, −0.22, −0.46), the two earlier renders in
-   section 7, and rebuild. The canopy holes and the shade behind the hand are worked out from it, so the hand stays in
+   section 7, and rebuild your scene. The canopy holes and the shade behind the hand are worked out from it, so the hand stays in
    its pool of light; render frame 133 and compare it with the sun-direction figure.
-7. **Rebuild from scratch.** `Blender -b --factory-startup --python build.py -- --preview --frame 300` builds the whole
-   scene and renders frame 300 to `preview.png` (half size, 32 samples). Add `--save my.blend` to keep the file.
 
 *Made with Blender 5.2 Geometry Nodes for [Nodevember](https://nodevember.com) 2026, Day 8 · Mycelium.*
